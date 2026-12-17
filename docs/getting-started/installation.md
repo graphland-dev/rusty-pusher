@@ -5,8 +5,8 @@
 You need [Rust](https://rustup.rs) 1.94 or newer, a C compiler and CMake.
 
 ```bash
-git clone https://github.com/kingRayhan/rssoketi.git
-cd rssoketi
+git clone https://github.com/kingRayhan/rustypusher.git
+cd rustypusher
 cargo build --release
 ```
 

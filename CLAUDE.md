@@ -99,5 +99,3 @@ once they have been tested.
   `docs/environment-variables.md`.
 - New pages also go in `docs/SUMMARY.md`. Document what the code does, with an example that works.
 - The public docs and README do not mention soketi. Keep `LICENSE` and `NOTICE`, which the AGPL requires.
-- The GitHub repository is still called `rssoketi`; update the URLs in `Cargo.toml` and `docs/` when it
-  is renamed.
