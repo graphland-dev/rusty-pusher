@@ -289,6 +289,13 @@ See [the documentation](docs/advanced-usage/debugger.md).
 
 </details>
 
+## Debugger
+
+See connections, subscriptions, events, webhooks and errors as they happen, and send events yourself. Start
+the server with `RUSTYPUSHER_DEBUGGER_ENABLED=true` and open `http://localhost:6001/debugger`.
+
+[![The debugger, with a list of recent activity, a form to send an event and a table of channels](docs/images/debugger.png)](docs/advanced-usage/debugger.md)
+
 ## Documentation
 
 Start with the [introduction](docs/README.md), or go straight to:
