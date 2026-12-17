@@ -12,6 +12,14 @@ server libraries work with it by changing the host and port.
 
 ## Quick start
 
+With [Docker](https://hub.docker.com/r/graphland/rustypusher):
+
+```bash
+docker run -p 6001:6001 graphland/rustypusher
+```
+
+Or from source, with Rust:
+
 ```bash
 cargo build --release
 ```
