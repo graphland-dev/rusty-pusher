@@ -103,7 +103,7 @@ once they have been tested.
 
 ## Conventions
 
-- Changing a setting means changing `ENV` and `defaults()` in `config.rs`, its page in `docs/`, and
-  `docs/environment-variables.md`.
+- Changing a setting means changing `ENV` and `defaults()` in `config.rs`, its page in `docs/`,
+  `docs/environment-variables.md`, and the list in `README.md`.
 - New pages also go in `docs/SUMMARY.md`. Document what the code does, with an example that works.
 - The public docs and README do not mention soketi. Keep `LICENSE` and `NOTICE`, which the AGPL requires.
