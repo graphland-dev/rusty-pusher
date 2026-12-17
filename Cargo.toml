@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.94"
 description = "Free, Pusher-compatible WebSockets server."
 license = "AGPL-3.0-only"
-repository = "https://github.com/kingRayhan/rustypusher"
+repository = "https://github.com/graphland-dev/rusty-pusher"
 
 [features]
 default = ["aws"]
