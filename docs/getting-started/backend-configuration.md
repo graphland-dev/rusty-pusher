@@ -94,6 +94,8 @@ Look for the options `host`, `port`, and `scheme` or `useTLS` in your library. W
 
 ## Troubleshooting
 
+The [debugger](../advanced-usage/debugger.md) shows the requests of your backend and why they failed:
+
 | Status | Meaning |
 | --- | --- |
 | `401` | The secret is wrong, or a proxy changed the path or query of the request |

@@ -8,6 +8,7 @@ server libraries work with it by changing the host and port.
 - Apps from the configuration, MySQL, Postgres or DynamoDB
 - Several servers connected through Redis or NATS
 - Webhooks, rate limits and Prometheus metrics
+- A [debugger](docs/advanced-usage/debugger.md) in the browser, with `RUSTYPUSHER_DEBUGGER_ENABLED=true`
 
 ## Quick start
 

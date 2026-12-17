@@ -8,6 +8,7 @@ mod cache;
 mod cluster;
 mod config;
 mod conn;
+mod debugger;
 mod frame;
 mod http;
 mod limiter;
@@ -77,6 +78,10 @@ async fn run(options: Options) -> Result<()> {
     let scheme = if o.ssl_cert.is_empty() { "" } else { " with TLS" };
     tracing::info!("listening on {}:{}{scheme}", o.host, o.port);
     tracing::info!("usage and metrics on {}:{}", o.metrics_host, o.metrics_port);
+    if server.debugger.is_some() {
+        let scheme = if o.ssl_cert.is_empty() { "http" } else { "https" };
+        tracing::info!("debugger on {scheme}://localhost:{}{}/debugger", o.port, o.path_prefix);
+    }
 
     tokio::select! {
         _ = terminate.recv() => {}

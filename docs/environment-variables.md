@@ -194,6 +194,15 @@ See [Prometheus metrics](advanced-usage/prometheus-metrics.md).
 | `RUSTYPUSHER_METRICS_PROMETHEUS_PREFIX` | `metrics.prometheus.prefix` | `rustypusher_` |
 | `RUSTYPUSHER_METRICS_SERVER_PORT` | `metrics.port` | `9601` |
 
+## Debugger
+
+See [Debugger](advanced-usage/debugger.md).
+
+| Variable | Configuration key | Default |
+| --- | --- | --- |
+| `RUSTYPUSHER_DEBUGGER_ENABLED` | `debugger.enabled` | `false` |
+| `RUSTYPUSHER_DEBUGGER_PASSWORD` | `debugger.password` | |
+
 `RUSTYPUSHER_SSL_PASS` and `RUSTYPUSHER_SSL_CA` are not supported. The server refuses to start with them
 and explains what to do instead.
 

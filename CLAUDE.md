@@ -16,7 +16,7 @@ End-to-end tests use pusher-js and the official server library against `target/d
 
 ```bash
 cd compat && npm install
-node --test --test-concurrency=1 protocol.test.js wire.test.js   # no Docker needed
+node --test --test-concurrency=1 protocol.test.js wire.test.js debugger.test.js   # no Docker needed
 node --test idle.test.js                                         # takes two minutes
 npm run services && node --test drivers.test.js                  # databases, in Docker
 ```
@@ -36,6 +36,7 @@ npm run services && node --test drivers.test.js                  # databases, in
 | `namespace.rs` | Connections, channels, members and users of one app on this server |
 | `cluster.rs` | Talking to other servers over Redis or NATS |
 | `webhooks.rs`, `aws.rs` | Queues and delivery; DynamoDB, SQS and Lambda |
+| `debugger.rs`, `debugger/` | The log behind the debugger and its API; the page, embedded in the binary |
 | `cache.rs`, `limiter.rs`, `metrics.rs`, `redis.rs`, `util.rs` | What they say |
 
 ## Performance: do not undo these
@@ -82,6 +83,15 @@ Different on purpose, and what to check when moving a project:
 Redis Cluster, Redis Sentinel, the Docker image, and running on Linux. `drivers.test.js` has not run
 since the write path was rewritten. Remove things from this list, and from `docs/known-limitations.md`,
 once they have been tested.
+
+## Debugger
+
+- When it is off, it must cost no more than checking an `Option`. Do not build an `Entry` with formatted
+  text before that check on the path of a broadcast.
+- Its page shows data from strangers. Insert it with `textContent`, never as HTML, and keep the
+  Content-Security-Policy without `unsafe-inline`. No external files.
+- Everything below `/debugger/api` needs the password, in a header that other websites cannot send.
+- The look is an admin panel from the 2000s, on purpose: bevels, title bars, ruled tables.
 
 ## Conventions
 

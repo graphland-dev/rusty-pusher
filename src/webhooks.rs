@@ -4,6 +4,7 @@ use crate::{
     app::{App, Webhook, WebhookEvent, WebhookTarget},
     app_manager::By,
     config::{Options, QueueDriver},
+    debugger::Entry,
     namespace::to_json,
     redis,
     server::Server,
@@ -225,8 +226,23 @@ impl Webhooks {
             let Some((body, signature)) = select(webhook, &app, &payload, body, &job.original_pusher_signature) else {
                 return;
             };
-            if let Err(error) = self.deliver(webhook, &app, body, &signature).await {
+            let content = server.debugger.is_some().then(|| body.clone());
+            let result = self.deliver(webhook, &app, body, &signature).await;
+            if let Err(error) = &result {
                 tracing::warn!(app = app.id, "webhook could not be sent: {error:#}");
+            }
+            if let (Some(debugger), Some(body)) = (&server.debugger, content) {
+                let event = match &webhook.target {
+                    WebhookTarget::Url(url) => url,
+                    WebhookTarget::Lambda { function, .. } => function,
+                };
+                match result {
+                    Ok(()) => debugger.record(Entry { kind: "webhook", app: &app.id, event, text: &body, ..Default::default() }),
+                    Err(error) => {
+                        let text = format!("{error:#}\n{body}");
+                        debugger.record(Entry { kind: "webhook_error", app: &app.id, event, text: &text, ..Default::default() });
+                    }
+                }
             }
         }))
         .await;
@@ -316,7 +332,7 @@ struct RedisWorker {
     server: Weak<Server>,
 }
 
-type Entry = (String, HashMap<String, String>);
+type StreamEntry = (String, HashMap<String, String>);
 
 impl RedisWorker {
     async fn run(self) {
@@ -366,7 +382,7 @@ impl RedisWorker {
         }
     }
 
-    async fn read(&self, count: usize) -> Result<Vec<Entry>> {
+    async fn read(&self, count: usize) -> Result<Vec<StreamEntry>> {
         let reply: RedisValue = self
             .reader
             .xreadgroup(GROUP, &self.consumer, Some(count as u64), Some(2_000), false, self.key.as_str(), ">")
@@ -374,12 +390,12 @@ impl RedisWorker {
         if reply.is_null() {
             return Ok(Vec::new());
         }
-        let mut streams: HashMap<String, Vec<Entry>> = reply.flatten_array_values(1).convert()?;
+        let mut streams: HashMap<String, Vec<StreamEntry>> = reply.flatten_array_values(1).convert()?;
         Ok(streams.remove(&self.key).unwrap_or_default())
     }
 
-    async fn claim(&self, count: usize) -> Result<Vec<Entry>> {
-        let (_, entries): (String, Vec<Entry>) = self
+    async fn claim(&self, count: usize) -> Result<Vec<StreamEntry>> {
+        let (_, entries): (String, Vec<StreamEntry>) = self
             .client
             .xautoclaim_values(&self.key, GROUP, &self.consumer, ABANDONED_AFTER_MS, "0-0", Some(count as u64), false)
             .await?;

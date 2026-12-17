@@ -7,11 +7,13 @@ use crate::{
     conn::{self, Shared},
     limiter::{Quota, Verdict},
     metrics::process_usage,
-    namespace::{self, to_json},
+    debugger::{self, Entry},
+    namespace,
     server::{Listener, Plain, Server, Tls},
     session::Session,
     util,
 };
+pub use crate::namespace::to_json;
 use anyhow::{Context, Result};
 use base64::{Engine, prelude::BASE64_STANDARD};
 use bytes::Bytes;
@@ -29,9 +31,9 @@ use percent_encoding::percent_decode_str;
 use serde::Deserialize;
 use serde_json::{Map, Value, json, value::RawValue};
 use sha1::{Digest, Sha1};
-use std::{collections::BTreeMap, convert::Infallible, sync::Arc};
+use std::{collections::{BTreeMap, HashMap}, convert::Infallible, sync::Arc};
 
-type Reply = Response<Full<Bytes>>;
+pub type Reply = Response<Full<Bytes>>;
 
 pub struct Cors([(HeaderName, HeaderValue); 3]);
 
@@ -47,13 +49,13 @@ impl Cors {
 }
 
 /// An error response: the status and its explanation.
-struct Failure(StatusCode, String);
+pub struct Failure(StatusCode, String);
 
 impl Failure {
-    fn new(status: StatusCode, message: impl Into<String>) -> Self {
+    pub fn new(status: StatusCode, message: impl Into<String>) -> Self {
         Self(status, message.into())
     }
-    fn bad_request(message: impl Into<String>) -> Self {
+    pub fn bad_request(message: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_REQUEST, message)
     }
 }
@@ -65,24 +67,32 @@ impl From<anyhow::Error> for Failure {
     }
 }
 
-fn text(status: StatusCode, body: impl Into<Bytes>) -> Reply {
+pub fn text(status: StatusCode, body: impl Into<Bytes>) -> Reply {
     let mut reply = Response::new(Full::new(body.into()));
     *reply.status_mut() = status;
     reply
 }
 
-fn json_reply(status: StatusCode, body: String) -> Reply {
+pub fn json_reply(status: StatusCode, body: String) -> Reply {
     let mut reply = text(status, body);
     reply.headers_mut().insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
     reply
 }
 
 pub async fn handle(server: Arc<Server>, request: Request<Incoming>, kind: Listener) -> Result<Reply, Infallible> {
+    let target = server.debugger.is_some().then(|| (request.method().clone(), request.uri().path().to_owned()));
     let result = match kind {
         Listener::Api => route(&server, request).await,
         Listener::Metrics => route_metrics(&server, &request),
     };
     let mut reply = result.unwrap_or_else(|Failure(status, error)| {
+        if let (Some(debugger), Some((method, path))) = (&server.debugger, target)
+            && let Some((_, app)) = path.split_once("/apps/")
+        {
+            let app = decode(app.split('/').next().unwrap_or_default());
+            let text = format!("{method} {path}\n{} {error}", status.as_u16());
+            debugger.record(Entry { kind: "api_error", app: &app, text: &text, ..Default::default() });
+        }
         json_reply(status, json!({"error": error, "code": status.as_u16()}).to_string())
     });
     if reply.status() != StatusCode::SWITCHING_PROTOCOLS {
@@ -121,6 +131,7 @@ async fn route(server: &Arc<Server>, request: Request<Incoming>) -> Result<Reply
     }
 
     match segments[..] {
+        ["debugger", ref path @ ..] => debugger::route(server, path, request).await,
         ["accept-traffic"] if get => accept_traffic(server),
         ["app", key] if get && is_websocket(&request) => upgrade(server, decode(key), request),
         ["apps", app_id, "channels"] if get => {
@@ -263,7 +274,7 @@ struct Api {
 }
 
 /// Decode a query string. Repeated parameters are joined with commas, which is how they are signed.
-fn parse_query(query: &str) -> BTreeMap<String, String> {
+pub fn parse_query(query: &str) -> BTreeMap<String, String> {
     let mut params = BTreeMap::new();
     for pair in query.split('&').filter(|p| !p.is_empty()) {
         let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
@@ -353,14 +364,19 @@ impl Api {
     }
 }
 
-async fn channels(server: &Server, api: Api) -> Result<Reply, Failure> {
-    let app_id = &api.app.id;
+/// Subscribers of each channel, on all nodes.
+pub async fn channel_counts(server: &Server, app_id: &str) -> HashMap<String, usize> {
     let mut counts = server.existing_namespace(app_id).map(|ns| ns.channel_counts()).unwrap_or_default();
     if let Some(cluster) = &server.cluster {
         for (channel, count) in cluster.channel_counts(app_id).await {
             *counts.entry(channel).or_default() += count;
         }
     }
+    counts
+}
+
+async fn channels(server: &Server, api: Api) -> Result<Reply, Failure> {
+    let counts = channel_counts(server, &api.app.id).await;
     let prefix = api.query.get("filter_by_prefix").map_or("", String::as_str);
     let channels: Map<String, Value> = counts
         .into_iter()
@@ -370,7 +386,7 @@ async fn channels(server: &Server, api: Api) -> Result<Reply, Failure> {
     Ok(api.reply(server, json!({"channels": channels}).to_string()))
 }
 
-async fn members(server: &Server, app_id: &str, channel: &str) -> namespace::Members {
+pub async fn members(server: &Server, app_id: &str, channel: &str) -> namespace::Members {
     let mut members = server.existing_namespace(app_id).map(|ns| ns.members(channel)).unwrap_or_default();
     if let Some(cluster) = &server.cluster {
         members.extend(cluster.members(app_id, channel).await);
@@ -468,6 +484,10 @@ impl<'a> ApiEvent<'a> {
 impl Event<'_> {
     async fn broadcast(&self, server: &Server, app: &App) {
         for channel in &self.channels {
+            if let Some(debugger) = &server.debugger {
+                let socket_id = self.socket_id.as_deref().unwrap_or_default();
+                debugger.record(Entry { kind: "api_event", app: &app.id, socket_id, channel, event: &self.name, text: self.data.get() });
+            }
             // Cached before it is sent, so that nobody joining in between can miss it.
             if util::is_caching_channel(channel) {
                 let cached = to_json(&json!({"event": self.name, "data": self.data}));
@@ -478,6 +498,13 @@ impl Event<'_> {
             server.send(&app.id, channel, &message, self.socket_id.as_deref());
         }
     }
+}
+
+/// Send the JSON of an event on behalf of the debugger, which is not limited in how many.
+pub async fn send_event(server: &Server, app: &App, event: &str) -> Result<(), Failure> {
+    let event: ApiEvent = serde_json::from_str(event).map_err(|_| incorrect())?;
+    event.check(app)?.broadcast(server, app).await;
+    Ok(())
 }
 
 async fn events(server: &Server, mut api: Api) -> Result<Reply, Failure> {

@@ -16,6 +16,9 @@ environment variables, a JSON file, MySQL, Postgres or DynamoDB.
 **Ready to grow.** Connect several servers through [Redis or NATS](advanced-usage/horizontal-scaling.md),
 and watch them with [Prometheus](advanced-usage/prometheus-metrics.md).
 
+**Easy to debug.** A [built-in page](advanced-usage/debugger.md) shows every connection, subscription and
+event as it happens.
+
 ## Quick start
 
 ```bash

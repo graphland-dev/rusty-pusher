@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>rustypusher debugger</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="debugger/style.css">
+</head>
+<body>
+<header>
+  <h1>rustypusher <small>debugger</small></h1>
+  <dl id="figures" hidden>
+    <div><dt>Connections</dt><dd id="connections">0</dd></div>
+    <div><dt>Channels</dt><dd id="channel-count">0</dd></div>
+    <div><dt>Status</dt><dd id="status" role="status">Live</dd></div>
+  </dl>
+  <button id="sign-out" hidden>Sign out</button>
+</header>
+
+<form id="sign-in" class="panel" hidden>
+  <h2>Sign in</h2>
+  <div class="body">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button>Sign in</button>
+    <p id="sign-in-error" class="error" role="alert"></p>
+    <p>If you did not set <code>RUSTYPUSHER_DEBUGGER_PASSWORD</code>, the server printed a password when it started.</p>
+  </div>
+</form>
+
+<main id="main" hidden>
+  <div id="tabs" role="group" aria-label="Show">
+    <button data-kind="" aria-pressed="true">Everything</button>
+    <button data-kind="connection" aria-pressed="false">Connections</button>
+    <button data-kind="subscription" aria-pressed="false">Subscriptions</button>
+    <button data-kind="event" aria-pressed="false">Events</button>
+    <button data-kind="webhook" aria-pressed="false">Webhooks</button>
+    <button data-kind="error" aria-pressed="false">Errors</button>
+  </div>
+
+  <section id="activity" class="panel" aria-labelledby="log-title">
+    <h2 id="log-title">Activity</h2>
+    <div class="tools">
+      <label for="app">App</label>
+      <select id="app"></select>
+      <label for="search">Find</label>
+      <input id="search" type="search" placeholder="channel, event, data or socket id">
+      <button id="pause" aria-pressed="false">Pause</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div id="scroll">
+      <table id="log">
+        <thead><tr><th scope="col"><span class="sr">Details</span></th><th scope="col">Time</th><th scope="col">What</th><th scope="col">App</th><th scope="col">Channel</th><th scope="col">Message</th></tr></thead>
+      </table>
+      <p id="empty"></p>
+    </div>
+  </section>
+
+  <form id="send" class="panel">
+    <h2>Send an event</h2>
+    <div class="body">
+      <label for="send-app">App</label>
+      <select id="send-app" required></select>
+      <label for="channel">Channel</label>
+      <input id="channel" required autocomplete="off" spellcheck="false" placeholder="chat-room">
+      <label for="event">Event</label>
+      <input id="event" required autocomplete="off" spellcheck="false" placeholder="message">
+      <label for="data">Data</label>
+      <textarea id="data" rows="5" spellcheck="false" required>{ "text": "Hello!" }</textarea>
+      <button>Send event</button>
+      <span id="send-result" role="status"></span>
+    </div>
+  </form>
+
+  <section id="channel-panel" class="panel" aria-labelledby="channels-title">
+    <h2 id="channels-title">Channels</h2>
+    <p id="channels-hint"></p>
+    <table id="channels" hidden>
+      <thead><tr><th scope="col">Channel</th><th scope="col">Type</th><th scope="col">Subscribers</th><th scope="col">Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+<script src="debugger/app.js"></script>
+</body>
+</html>

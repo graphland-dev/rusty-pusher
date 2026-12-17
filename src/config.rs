@@ -37,6 +37,8 @@ const ENV: &[(&str, &str)] = &[
     ("CACHE_REDIS_CLUSTER_MODE", "cache.redis.clusterMode"),
     ("CACHE_REDIS_OPTIONS", "cache.redis.redisOptions"),
     ("DEBUG", "debug"),
+    ("DEBUGGER_ENABLED", "debugger.enabled"),
+    ("DEBUGGER_PASSWORD", "debugger.password!"),
     ("DEFAULT_APP_ID", "appManager.array.apps.0.id!"),
     ("DEFAULT_APP_KEY", "appManager.array.apps.0.key!"),
     ("DEFAULT_APP_SECRET", "appManager.array.apps.0.secret!"),
@@ -138,6 +140,7 @@ fn defaults() -> Value {
             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             "allowedHeaders": ["Origin", "Content-Type", "X-Auth-Token", "X-Requested-With", "Accept", "Authorization", "X-CSRF-TOKEN", "XSRF-TOKEN", "X-Socket-Id"],
         },
+        "debugger": { "enabled": false, "password": "" },
         "database": {
             "mysql": { "host": "127.0.0.1", "port": 3306, "user": "root", "password": "password", "database": "main" },
             "postgres": { "host": "127.0.0.1", "port": 5432, "user": "postgres", "password": "password", "database": "main" },
@@ -243,6 +246,8 @@ pub struct AppDefaults {
 #[derive(Clone, Debug)]
 pub struct Options {
     pub debug: bool,
+    /// Its password, which may be empty, when the debugger is enabled.
+    pub debugger: Option<String>,
     pub host: String,
     pub port: u16,
     pub path_prefix: String,
@@ -504,6 +509,7 @@ impl Options {
 
         Ok(Self {
             debug: r.bool("debug"),
+            debugger: (r.bool("debugger.enabled") && serves_requests).then(|| r.str("debugger.password")),
             host: r.str("host"),
             port: r.port("port")?,
             path_prefix: r.str("pathPrefix"),

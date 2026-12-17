@@ -30,6 +30,7 @@
 
 - [Horizontal scaling](advanced-usage/horizontal-scaling.md)
 - [Graceful shutdowns & health checks](advanced-usage/graceful-shutdowns.md)
+- [Debugger](advanced-usage/debugger.md)
 - [Prometheus metrics](advanced-usage/prometheus-metrics.md)
 - [Webhooks](advanced-usage/webhooks.md)
 - [Queues](advanced-usage/queues.md)

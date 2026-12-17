@@ -6,6 +6,7 @@ use crate::{
     cache::Cache,
     cluster::Cluster,
     config::Options,
+    debugger::Debugger,
     http,
     limiter::Limiter,
     metrics::Metrics,
@@ -18,6 +19,7 @@ use dashmap::DashMap;
 use hyper::{server::conn::http1, service::service_fn};
 use hyper_util::rt::{TokioIo, TokioTimer};
 use std::{
+    collections::BTreeSet,
     net::SocketAddr,
     sync::{
         Arc,
@@ -42,6 +44,7 @@ pub struct Server {
     pub webhooks: Webhooks,
     pub metrics: Arc<Metrics>,
     pub cors: http::Cors,
+    pub debugger: Option<Debugger>,
     apps: AppManager,
     namespaces: DashMap<String, Arc<Namespace>, RandomState>,
     closing: AtomicBool,
@@ -70,6 +73,7 @@ impl Server {
             webhooks: Webhooks::connect(&options).await?,
             apps: AppManager::connect(&options).await?,
             cors: http::Cors::new(&options)?,
+            debugger: options.debugger.as_deref().map(Debugger::new),
             metrics,
             namespaces: DashMap::default(),
             closing: AtomicBool::new(false),
@@ -108,6 +112,12 @@ impl Server {
 
     pub fn existing_namespace(&self, app_id: &str) -> Option<Arc<Namespace>> {
         self.namespaces.get(app_id).map(|ns| ns.clone())
+    }
+
+    /// Ids of the configured apps, and of those that had a connection. Others exist only in a database.
+    pub fn known_apps(&self) -> BTreeSet<String> {
+        let connected = self.namespaces.iter().map(|ns| ns.key().clone());
+        self.apps.configured().map(|app| app.id.clone()).chain(connected).collect()
     }
 
     /// Where the last event of a caching channel is stored.

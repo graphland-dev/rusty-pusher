@@ -7,6 +7,7 @@ use crate::{
     app::{App, WebhookEvent},
     app_manager::By,
     conn::{Conn, Outbox},
+    debugger::Entry,
     frame,
     limiter::Verdict,
     namespace::{self, Left, Member, Members, Namespace, to_json},
@@ -117,8 +118,16 @@ impl Session {
     /// queued and `false` is returned.
     pub async fn open(&mut self) -> bool {
         match self.accept().await {
-            Ok(()) => true,
+            Ok(()) => {
+                self.record(Entry { kind: "connected", ..Default::default() });
+                true
+            }
             Err((code, message)) => {
+                // During a shutdown clients try again immediately, which would crowd out everything else.
+                if code != 4200 {
+                    let text = format!("{code} {message}\nkey: {}", self.app_key);
+                    self.record(Entry { kind: "refused", text: &text, ..Default::default() });
+                }
                 self.outbox.reject(code, &namespace::error(None, code, &message));
                 false
             }
@@ -181,6 +190,15 @@ impl Session {
         Ok(())
     }
 
+    /// Tell the debugger about this connection.
+    fn record(&self, entry: Entry) {
+        let Some(debugger) = &self.server.debugger else { return };
+        match &self.active {
+            Some(active) => debugger.record(Entry { app: &active.app.id, socket_id: &active.conn.socket_id, ..entry }),
+            None => debugger.record(entry),
+        }
+    }
+
     fn reply(&self, message: &str) {
         if let Some(active) = &self.active {
             active.ns.count_sent(message.len(), active.conn.send_text(message) as usize);
@@ -235,6 +253,7 @@ impl Session {
                 data: Data,
             }
             let Refusal { r#type, error, status } = refusal;
+            self.record(Entry { kind: "subscription_error", channel: &channel, text: &error, ..Default::default() });
             let data = Data { r#type, error, status };
             self.reply(&to_json(&Event { event: "pusher:subscription_error", channel, data }));
         }
@@ -303,6 +322,8 @@ impl Session {
         let hold = member.is_some() && server.cluster.is_some();
         let joined = ns.join(conn, &channel, member.as_ref(), max_members, hold).ok_or_else(full)?;
         self.channels.entry(channel.clone()).or_insert_with(|| member.clone());
+        let text = channel_data.as_deref().unwrap_or_default();
+        self.record(Entry { kind: "subscribed", channel: &channel, text, ..Default::default() });
         if util::requires_auth(&channel) {
             self.authenticated();
         }
@@ -360,6 +381,7 @@ impl Session {
 
     async fn unsubscribe(&mut self, active: &Arc<Active>, channel: &str) {
         if let Some(left) = self.leave(active, channel) {
+            self.record(Entry { kind: "unsubscribed", channel, ..Default::default() });
             after_leave(&self.server, &active.app, channel, left).await;
         }
     }
@@ -372,7 +394,11 @@ impl Session {
     async fn client_event(&mut self, active: &Active, message: &ClientMessage<'_>) {
         let Active { conn, app, .. } = active;
         let channel = message.channel.as_deref();
-        let refuse = |text: &str| self.reply(&namespace::error(channel, 4301, text));
+        let refuse = |text: &str| {
+            let channel_name = channel.unwrap_or_default();
+            self.record(Entry { kind: "client_error", channel: channel_name, event: &message.event, text, ..Default::default() });
+            self.reply(&namespace::error(channel, 4301, text));
+        };
 
         if !app.enable_client_messages {
             return refuse("The app does not have client messaging enabled.");
@@ -391,6 +417,8 @@ impl Session {
             return refuse("The rate limit for sending client events exceeded the quota.");
         }
 
+        let text = message.data.map_or("", RawValue::get);
+        self.record(Entry { kind: "client_event", channel, event: &message.event, text, ..Default::default() });
         let user_id = member.as_ref().map(|m| &m.id).filter(|id| util::truthy(id) || id.is_string());
         let user_id = user_id.filter(|id| id.as_str() != Some(""));
         let event = namespace::message(&message.event, channel, message.data, user_id);
@@ -418,6 +446,7 @@ impl Session {
             user_data: String,
         }
         let refuse = |text: &str| {
+            self.record(Entry { kind: "client_error", event: "pusher:signin", text, ..Default::default() });
             self.reply(&namespace::error(None, 4009, text));
             conn.close(4009);
         };
@@ -438,6 +467,7 @@ impl Session {
             ns.remove_user(&previous, conn);
         }
         ns.add_user(&id, conn);
+        self.record(Entry { kind: "signed_in", text: &request.user_data, ..Default::default() });
         let data = message.data.map_or("null", RawValue::get);
         self.reply(&format!(r#"{{"event":"pusher:signin_success","data":{data}}}"#));
     }
@@ -451,6 +481,9 @@ impl Session {
     /// Leave everything. All local state is updated before the other nodes are consulted.
     pub async fn cleanup(&mut self) {
         self.authenticated();
+        if self.active.is_some() {
+            self.record(Entry { kind: "disconnected", ..Default::default() });
+        }
         let Some(active) = self.active.take() else { return };
         let Active { conn, app, ns } = &*active;
 

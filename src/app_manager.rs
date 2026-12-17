@@ -90,6 +90,11 @@ impl AppManager {
         })
     }
 
+    pub fn configured(&self) -> impl Iterator<Item = &Arc<App>> {
+        let apps: &[_] = if let Store::Array(apps) = &self.store { apps } else { &[] };
+        apps.iter()
+    }
+
     pub async fn find(&self, by: By, value: &str, cache: &Cache) -> Result<Option<Arc<App>>> {
         let Some(ttl) = self.cache_ttl else { return self.load(by, value).await };
 
