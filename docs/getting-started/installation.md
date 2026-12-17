@@ -25,12 +25,18 @@ cargo build --release --no-default-features
 
 ## Docker
 
-There is no published image yet. Build one from the repository and run it:
+The image is [`graphland/rustypusher`](https://hub.docker.com/r/graphland/rustypusher), for `amd64` and
+`arm64`:
 
 ```bash
-docker build -t rustypusher .
-docker run -p 6001:6001 -p 9601:9601 rustypusher
+docker run -p 6001:6001 graphland/rustypusher
 ```
+
+| Tag | Contents |
+| --- | --- |
+| `0.1.0` | Exactly this version. The best choice for production. |
+| `0.1` | The newest `0.1` version, with its fixes |
+| `latest` | The newest release. Pre-releases are only available under their full version. |
 
 Pass settings as environment variables:
 
@@ -39,7 +45,7 @@ docker run -p 6001:6001 \
     -e RUSTYPUSHER_DEFAULT_APP_ID=my-app \
     -e RUSTYPUSHER_DEFAULT_APP_KEY=my-key \
     -e RUSTYPUSHER_DEFAULT_APP_SECRET=my-secret \
-    rustypusher
+    graphland/rustypusher
 ```
 
 Or with Docker Compose, for example next to a Laravel application:
@@ -47,7 +53,7 @@ Or with Docker Compose, for example next to a Laravel application:
 ```yaml
 services:
   rustypusher:
-    build: ./rustypusher
+    image: graphland/rustypusher:0.1
     restart: unless-stopped
     ports: ["6001:6001"]
     environment:
@@ -57,6 +63,8 @@ services:
 ```
 
 Other containers reach it at `rustypusher:6001`. Browsers use the published port on your host.
+
+To build the image yourself, run `docker build -t rustypusher .` in the repository.
 
 ## Running the server
 

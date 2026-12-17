@@ -78,6 +78,15 @@ Different on purpose, and what to check when moving a project:
 - A presence member counts once, also across servers.
 - If the app database is down, clients get 4100 (retry) instead of 4001 (give up).
 
+## Releasing
+
+1. Set `version` in `Cargo.toml`, run `cargo build` so that `Cargo.lock` follows, commit and push.
+2. Publish a GitHub release with the tag `v` + that version, such as `v0.2.0`.
+
+`.github/workflows/docker.yml` then builds the image for amd64 and arm64, runs the end-to-end tests against
+it, and publishes it as `graphland/rustypusher`. It stops if the tag and `Cargo.toml` differ. It needs the
+repository secret `DOCKERHUB_TOKEN`. Starting the workflow by hand only builds and tests.
+
 ## Not tested yet
 
 Redis Cluster, Redis Sentinel, the Docker image, and running on Linux. `drivers.test.js` has not run
