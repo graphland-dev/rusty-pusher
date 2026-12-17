@@ -89,8 +89,7 @@ repository secret `DOCKERHUB_TOKEN`. Starting the workflow by hand only builds a
 
 ## Not tested yet
 
-Redis Cluster, Redis Sentinel, the Docker image, and running on Linux. `drivers.test.js` has not run
-since the write path was rewritten. Remove things from this list, and from `docs/known-limitations.md`,
+Redis Cluster and Redis Sentinel. `drivers.test.js` has not run since the write path was rewritten. Remove things from this list, and from `docs/known-limitations.md`,
 once they have been tested.
 
 ## Debugger

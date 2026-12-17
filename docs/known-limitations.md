@@ -29,7 +29,6 @@ These are implemented, but have not been tried on a real deployment. Test them b
 them, and please report what you find:
 
 - Redis Cluster and Redis Sentinel
-- The Docker image, and running on Linux in general. Development and testing happened on macOS.
 
 ## Differences from Pusher
 
