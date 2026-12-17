@@ -1,44 +1,14 @@
-ARG VERSION=lts
+FROM rust:1-slim-bookworm AS build
+RUN apt-get update && apt-get install -y --no-install-recommends cmake gcc g++ make
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src src
+RUN cargo build --release --locked
 
-FROM --platform=$BUILDPLATFORM node:$VERSION-alpine as build
-
-ENV PYTHONUNBUFFERED=1
-
-COPY . /tmp/build
-
-WORKDIR /tmp/build
-
-RUN apk add --no-cache --update git python3 gcompat ; \
-    apk add --virtual build-dependencies build-base gcc wget ; \
-    ln -sf python3 /usr/bin/python ; \
-    python3 -m ensurepip ; \
-    pip3 install --no-cache --upgrade pip setuptools ; \
-    npm ci ; \
-    npm run build ; \
-    npm ci --omit=dev --ignore-scripts ; \
-    npm prune --production ; \
-    rm -rf node_modules/*/test/ node_modules/*/tests/ ; \
-    npm install -g modclean ; \
-    modclean -n default:safe --run ; \
-    mkdir -p /app ; \
-    cp -r bin/ dist/ node_modules/ LICENSE package.json package-lock.json README.md /app/
-
-FROM --platform=$TARGETPLATFORM node:$VERSION-alpine
-
-LABEL org.opencontainers.image.authors="Soketi <open-source@soketi.app>"
-LABEL org.opencontainers.image.source="https://github.com/soketi/soketi"
-LABEL org.opencontainers.image.url="https://soketi.app"
-LABEL org.opencontainers.image.documentation="https://docs.soketi.app"
-LABEL org.opencontainers.image.vendor="Soketi"
-LABEL org.opencontainers.image.licenses="AGPL-3.0"
-
-RUN apk add --no-cache libc6-compat ; \
-    ln -s /lib/libc.musl-x86_64.so.1 /lib/ld-linux-x86-64.so.2
-
-COPY --from=build /app /app
-
-WORKDIR /app
-
-EXPOSE 6001
-
-ENTRYPOINT ["node", "/app/bin/server.js", "start"]
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/rustypusher /usr/local/bin/rustypusher
+USER nobody
+EXPOSE 6001 9601
+ENTRYPOINT ["rustypusher"]
+CMD ["start"]

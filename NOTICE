@@ -1,0 +1,4 @@
+rustypusher is free software under the GNU Affero General Public License, version 3 (see LICENSE).
+
+It is a modified work: a rewrite in Rust, made in 2026, of soketi
+(https://github.com/soketi/soketi) by Alex Renoki and contributors, under the same license.

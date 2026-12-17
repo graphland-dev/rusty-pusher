@@ -1,0 +1,60 @@
+[package]
+name = "rustypusher"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+description = "Free, Pusher-compatible WebSockets server."
+license = "AGPL-3.0-only"
+repository = "https://github.com/kingRayhan/rssoketi"
+
+[features]
+default = ["aws"]
+# DynamoDB app manager, SQS webhook queue and Lambda webhooks.
+aws = ["dep:aws-config", "dep:aws-sdk-dynamodb", "dep:aws-sdk-lambda", "dep:aws-sdk-sqs"]
+
+[dependencies]
+ahash = "0.8.17"
+anyhow = "1.0.105"
+async-nats = { version = "0.53.0", default-features = false, features = ["aws-lc-rs"] }
+aws-config = { version = "1.15.0", optional = true }
+aws-sdk-dynamodb = { version = "1.144.0", optional = true }
+aws-sdk-lambda = { version = "1.167.0", optional = true }
+aws-sdk-sqs = { version = "1.126.0", optional = true }
+base64 = "0.23.1"
+bytes = "1.12.2"
+clap = { version = "4.6.10", features = ["derive"] }
+dashmap = "6.2.1"
+dotenvy = "0.15.7"
+fred = { version = "10.1.0", features = ["subscriber-client", "i-scripts", "i-streams", "i-cluster", "sentinel-auth", "enable-rustls"] }
+futures-util = "0.3.34"
+hex = "0.4.3"
+hmac = "0.13.0"
+http-body-util = "0.1.5"
+hyper = { version = "1.13.1", features = ["http1", "server"] }
+hyper-util = { version = "0.1.22", features = ["tokio"] }
+indexmap = { version = "2.15.0", features = ["serde"] }
+md-5 = "0.11.0"
+mimalloc = "0.1.52"
+parking_lot = "0.12.5"
+percent-encoding = "2.3.2"
+rand = "0.10.5"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
+rlimit = "0.12.0"
+serde = { version = "1.0.230", features = ["derive", "rc"] }
+serde_json = { version = "1.0.157", features = ["raw_value", "preserve_order"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+socket2 = "0.6.7"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "mysql", "postgres", "json"] }
+subtle = "2.6.1"
+sysinfo = { version = "0.38.4", default-features = false, features = ["system"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "signal"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12", "logging"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

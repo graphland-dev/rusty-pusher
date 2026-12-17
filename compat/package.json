@@ -1,0 +1,18 @@
+{
+  "name": "rustypusher-compat",
+  "private": true,
+  "description": "Black-box tests that run unchanged against rustypusher and the original soketi.",
+  "type": "module",
+  "scripts": {
+    "services": "docker compose up -d --wait",
+    "test": "node --test --test-concurrency=1 --test-timeout=200000",
+    "test:original": "TARGET=soketi node --test --test-concurrency=1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/client-sqs": "^3.1192.0",
+    "pusher": "^5.3.4",
+    "pusher-js": "^8.6.0",
+    "ws": "^8.23.3"
+  }
+}

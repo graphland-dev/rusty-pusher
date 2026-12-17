@@ -1,0 +1,47 @@
+# Services for the compatibility tests, on ports that do not clash with a local installation.
+name: rustypusher-compat
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:16379:6379"]
+  nats:
+    image: nats:2-alpine
+    ports: ["127.0.0.1:14222:4222"]
+  mysql:
+    image: mysql:8.0-oracle
+    command: --default-authentication-plugin=mysql_native_password
+    environment: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: testing, MYSQL_USER: testing, MYSQL_PASSWORD: testing }
+    ports: ["127.0.0.1:13306:3306"]
+    volumes: ["./fixtures/mysql_schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
+    healthcheck: { test: "mysql -h127.0.0.1 -utesting -ptesting testing -e 'select 1 from apps'", interval: 2s, retries: 60 }
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: testing, POSTGRES_PASSWORD: testing, POSTGRES_DB: testing }
+    ports: ["127.0.0.1:15432:5432"]
+    volumes: ["./fixtures/postgres_schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
+    healthcheck: { test: "psql -h127.0.0.1 -U testing testing -c 'select 1 from apps'", interval: 2s, retries: 60 }
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    ports: ["127.0.0.1:18000:8000"]
+  sqs:
+    image: softwaremill/elasticmq-native:latest
+    ports: ["127.0.0.1:19324:9324"]
+  # A three-node cluster (17000-17002), and a master with a sentinel (17010, 17020). They announce
+  # 127.0.0.1, so only a server running outside Docker can use them.
+  redis-modes:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:17000-17002:17000-17002", "127.0.0.1:17010:17010", "127.0.0.1:17020:17020"]
+    command:
+      - sh
+      - -c
+      - |
+        cd /tmp
+        for p in 17000 17001 17002; do
+          redis-server --port $$p --cluster-enabled yes --cluster-config-file $$p.conf --cluster-announce-ip 127.0.0.1 --protected-mode no --save '' --daemonize yes
+        done
+        redis-server --port 17010 --requirepass secret --protected-mode no --save '' --daemonize yes
+        printf 'port 17020\nprotected-mode no\nsentinel monitor main 127.0.0.1 17010 1\nsentinel auth-pass main secret\n' > sentinel.conf
+        sleep 1
+        redis-cli --cluster create 127.0.0.1:17000 127.0.0.1:17001 127.0.0.1:17002 --cluster-yes
+        exec redis-sentinel sentinel.conf
+    healthcheck: { test: "redis-cli -p 17000 cluster info | grep -q state:ok && redis-cli -p 17020 ping", interval: 2s, retries: 30 }
