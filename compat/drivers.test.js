@@ -195,7 +195,7 @@ test('recovers when redis restarts its connections', async () => {
     const client = newClient(two);
     await connected(client);
     const inbox = collect(await subscribe(client, 'c'), 'e');
-    const redis = (...args) => execFileSync('docker', ['exec', 'rustypusher-compat-redis-1', 'redis-cli', ...args]).toString();
+    const redis = (...args) => execFileSync('docker', ['exec', 'sockcast-compat-redis-1', 'redis-cli', ...args]).toString();
     redis('client', 'kill', 'type', 'pubsub');
     redis('client', 'kill', 'type', 'normal');
     await until(async () => {
@@ -206,14 +206,14 @@ test('recovers when redis restarts its connections', async () => {
 });
 
 test('TLS', { skip: original }, async () => {
-    const dir = mkdtempSync(`${tmpdir()}/rustypusher-`);
+    const dir = mkdtempSync(`${tmpdir()}/sockcast-`);
     execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', `${dir}/key.pem`, '-out', `${dir}/cert.pem`], { stdio: 'ignore' });
     const env = { SSL_CERT: `${dir}/cert.pem`, SSL_KEY: `${dir}/key.pem` };
     // The harness waits over plain HTTP, so start the server by hand.
     const { spawn } = await import('node:child_process');
     const port = 23999;
-    const child = spawn(process.env.BINARY || new URL('../target/debug/rustypusher', import.meta.url).pathname, ['start'], {
-        env: { RUSTYPUSHER_PORT: String(port), RUSTYPUSHER_METRICS_SERVER_PORT: '23998', RUSTYPUSHER_SSL_CERT: env.SSL_CERT, RUSTYPUSHER_SSL_KEY: env.SSL_KEY },
+    const child = spawn(process.env.BINARY || new URL('../target/debug/sockcast', import.meta.url).pathname, ['start'], {
+        env: { SOCKCAST_PORT: String(port), SOCKCAST_METRICS_SERVER_PORT: '23998', SOCKCAST_SSL_CERT: env.SSL_CERT, SOCKCAST_SSL_KEY: env.SSL_KEY },
     });
     try {
         const ca = readFileSync(env.SSL_CERT);

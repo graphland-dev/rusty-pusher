@@ -4,7 +4,7 @@ A client can sign in as a user. Your backend can then send events to that user, 
 without knowing which connections they have.
 
 Turn it on with `enableUserAuthentication` for an [app](../app-management/introduction.md), or
-`RUSTYPUSHER_DEFAULT_APP_USER_AUTHENTICATION=true` for the default one.
+`SOCKCAST_DEFAULT_APP_USER_AUTHENTICATION=true` for the default one.
 
 > [!WARNING]
 > Once it is on, every client has to sign in or subscribe to a private or presence channel soon after
@@ -12,7 +12,7 @@ Turn it on with `enableUserAuthentication` for an [app](../app-management/introd
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_USER_AUTHENTICATION_TIMEOUT` | `30000` | Milliseconds that a client has for this |
+| `SOCKCAST_USER_AUTHENTICATION_TIMEOUT` | `30000` | Milliseconds that a client has for this |
 
 ## Signing in
 

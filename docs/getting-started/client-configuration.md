@@ -22,7 +22,7 @@ pusher.subscribe('chat-room').bind('message', data => console.log(data));
 
 - `cluster` is required by the library, but has no effect when `wsHost` is set.
 - `enabledTransports` has to be set to `['ws', 'wss']`. Otherwise the client tries transports that
-  rustypusher does not have whenever a connection fails.
+  sockcast does not have whenever a connection fails.
 
 ### With TLS
 
@@ -62,7 +62,7 @@ channel.trigger('client-typing', { name: 'John' });
 ```
 
 This is off by default. Turn it on for [the app](../app-management/array-driver.md), for instance with
-`RUSTYPUSHER_DEFAULT_APP_ENABLE_CLIENT_MESSAGES=true`. The server passes such events on without looking at
+`SOCKCAST_DEFAULT_APP_ENABLE_CLIENT_MESSAGES=true`. The server passes such events on without looking at
 their contents, so do not trust them more than any other user input.
 
 ## Laravel Echo

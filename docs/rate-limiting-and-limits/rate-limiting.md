@@ -5,9 +5,9 @@ by default.
 
 | App setting | Variable for the default app | What it limits |
 | --- | --- | --- |
-| `maxBackendEventsPerSecond` | `RUSTYPUSHER_DEFAULT_APP_MAX_BACKEND_EVENTS_PER_SEC` | Events sent through the REST API |
-| `maxClientEventsPerSecond` | `RUSTYPUSHER_DEFAULT_APP_MAX_CLIENT_EVENTS_PER_SEC` | Client events, for each connection |
-| `maxReadRequestsPerSecond` | `RUSTYPUSHER_DEFAULT_APP_MAX_READ_REQ_PER_SEC` | API requests for channels and users |
+| `maxBackendEventsPerSecond` | `SOCKCAST_DEFAULT_APP_MAX_BACKEND_EVENTS_PER_SEC` | Events sent through the REST API |
+| `maxClientEventsPerSecond` | `SOCKCAST_DEFAULT_APP_MAX_CLIENT_EVENTS_PER_SEC` | Client events, for each connection |
+| `maxReadRequestsPerSecond` | `SOCKCAST_DEFAULT_APP_MAX_READ_REQ_PER_SEC` | API requests for channels and users |
 
 `-1` means unlimited, and `0` blocks everything.
 
@@ -31,7 +31,7 @@ and the event is not delivered.
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_RATE_LIMITER_DRIVER` | `local` | `local` or `redis` |
+| `SOCKCAST_RATE_LIMITER_DRIVER` | `local` | `local` or `redis` |
 
 With `local`, every server counts for itself, so three servers together allow three times as much. Use
 `redis` to count for all of them, with the [shared Redis connection](../getting-started/redis-configuration.md).

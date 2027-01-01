@@ -1,6 +1,6 @@
 # Nginx configuration
 
-With Nginx in front you can serve rustypusher from a hostname such as `ws.example.com` on port 443, and
+With Nginx in front you can serve sockcast from a hostname such as `ws.example.com` on port 443, and
 leave the certificates to Nginx.
 
 ```nginx
@@ -30,7 +30,7 @@ server {
 }
 ```
 
-Make rustypusher reachable for Nginx only, with `RUSTYPUSHER_HOST=127.0.0.1`. Then set `wssPort: 443` and
+Make sockcast reachable for Nginx only, with `SOCKCAST_HOST=127.0.0.1`. Then set `wssPort: 443` and
 `forceTLS: true` in [your client](client-configuration.md#with-tls).
 
 ## Many connections
@@ -47,7 +47,7 @@ events {
 
 ## Using a path
 
-To serve rustypusher from a path of an existing site, let it know about that path and pass requests on
+To serve sockcast from a path of an existing site, let it know about that path and pass requests on
 unchanged:
 
 ```nginx
@@ -58,7 +58,7 @@ location /ws/ {
 ```
 
 ```bash
-RUSTYPUSHER_PATH_PREFIX=/ws rustypusher start
+SOCKCAST_PATH_PREFIX=/ws sockcast start
 ```
 
 Do not strip the path in Nginx: the signature of an API request covers it.

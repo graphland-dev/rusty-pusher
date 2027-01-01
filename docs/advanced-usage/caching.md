@@ -20,7 +20,7 @@ Clients receive `pusher:cache_miss` if there is no event. Your backend can learn
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_CHANNEL_CACHE_TTL` | `3600` | Seconds to remember events for. `0` is forever. |
+| `SOCKCAST_CHANNEL_CACHE_TTL` | `3600` | Seconds to remember events for. `0` is forever. |
 
 Only events from the REST API are remembered, not those of clients.
 
@@ -28,9 +28,9 @@ Only events from the REST API are remembered, not those of clients.
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_CACHE_DRIVER` | `memory` | `memory` or `redis` |
-| `RUSTYPUSHER_CACHE_REDIS_OPTIONS` | `{}` | See [different servers](../getting-started/redis-configuration.md#different-servers-for-different-purposes) |
-| `RUSTYPUSHER_CACHE_REDIS_CLUSTER_MODE` | `false` | See [Redis Cluster](../getting-started/redis-configuration.md#redis-cluster) |
+| `SOCKCAST_CACHE_DRIVER` | `memory` | `memory` or `redis` |
+| `SOCKCAST_CACHE_REDIS_OPTIONS` | `{}` | See [different servers](../getting-started/redis-configuration.md#different-servers-for-different-purposes) |
+| `SOCKCAST_CACHE_REDIS_CLUSTER_MODE` | `false` | See [Redis Cluster](../getting-started/redis-configuration.md#redis-cluster) |
 
 It holds the events of cache channels, and [apps](../app-management/introduction.md#caching) when you
 turn that on. With `memory`, every server has its own, which is lost when it restarts.

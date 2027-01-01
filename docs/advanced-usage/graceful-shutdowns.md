@@ -10,7 +10,7 @@ When it receives `SIGTERM`, `SIGINT` (Ctrl+C) or `SIGHUP`, the server:
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_SHUTDOWN_GRACE_PERIOD` | `3000` | Milliseconds to wait before exiting |
+| `SOCKCAST_SHUTDOWN_GRACE_PERIOD` | `3000` | Milliseconds to wait before exiting |
 
 Clients and load balancers use this time to move to other servers, and webhooks to be delivered. The
 tool that stops the server has to wait longer than that: `terminationGracePeriodSeconds` in Kubernetes,
@@ -30,9 +30,9 @@ The first two also exist on port 9601. A failing check has status `500`.
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_HTTP_ACCEPT_TRAFFIC_MEMORY_THRESHOLD` | `85` | Percentage of memory that the server may use |
+| `SOCKCAST_HTTP_ACCEPT_TRAFFIC_MEMORY_THRESHOLD` | `85` | Percentage of memory that the server may use |
 
-This is the memory of rustypusher itself, compared to the memory limit of its container or else the memory
+This is the memory of sockcast itself, compared to the memory limit of its container or else the memory
 of the machine. With `/accept-traffic` as the check of your load balancer, a full server gets no new
 connections while existing ones continue.
 
