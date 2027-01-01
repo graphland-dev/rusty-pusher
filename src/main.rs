@@ -1,4 +1,4 @@
-//! rustypusher: a free, Pusher-compatible WebSockets server.
+//! sockcast: a free, Pusher-compatible WebSockets server.
 
 mod app;
 mod app_manager;
@@ -53,7 +53,7 @@ fn main() -> Result<()> {
     let _ = dotenvy::dotenv();
     let options = Options::load(cli.config.as_deref())?;
 
-    let level = if options.debug { "rustypusher=debug,info" } else { "info" };
+    let level = if options.debug { "sockcast=debug,info" } else { "info" };
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(level));
     tracing_subscriber::fmt().with_env_filter(filter).with_target(false).init();
 

@@ -1,4 +1,4 @@
-//! Configuration from a JSON file (dot notation or nested keys) and `RUSTYPUSHER_*` environment
+//! Configuration from a JSON file (dot notation or nested keys) and `SOCKCAST_*` environment
 //! variables, which soketi users may still call `SOKETI_*`. Environment variables win over the config file.
 
 use crate::util::{truthy, value_to_f64, value_to_i64, value_to_string};
@@ -6,7 +6,7 @@ use anyhow::{Context, Result, bail};
 use serde_json::{Map, Value, json};
 use std::time::Duration;
 
-/// `RUSTYPUSHER_<name>` => option path. A trailing `!` marks text options, whose value must be kept
+/// `SOCKCAST_<name>` => option path. A trailing `!` marks text options, whose value must be kept
 /// verbatim even when it looks like a number (an app id of `0123`, a numeric password, ...).
 const ENV: &[(&str, &str)] = &[
     ("ADAPTER_DRIVER", "adapter.driver!"),
@@ -151,7 +151,7 @@ fn defaults() -> Value {
         "eventLimits": { "maxChannelsAtOnce": 100, "maxNameLength": 200, "maxPayloadInKb": 100, "maxBatchSize": 10 },
         "host": "0.0.0.0",
         "httpApi": { "requestLimitInMb": 100, "acceptTraffic": { "memoryThreshold": 85 } },
-        "metrics": { "enabled": false, "driver": "prometheus", "host": "0.0.0.0", "prometheus": { "prefix": "rustypusher_" }, "port": 9601 },
+        "metrics": { "enabled": false, "driver": "prometheus", "host": "0.0.0.0", "prometheus": { "prefix": "sockcast_" }, "port": 9601 },
         "mode": "full",
         "port": 6001,
         "pathPrefix": "",
@@ -425,7 +425,7 @@ impl Options {
     fn apply_env(tree: &mut Value, lookup: impl Fn(&str) -> Option<String>) {
         for (name, path) in ENV {
             let value = |prefix: &str| lookup(&format!("{prefix}_{name}")).filter(|v| !v.is_empty());
-            let Some(raw) = value("RUSTYPUSHER").or_else(|| value("SOKETI")) else { continue };
+            let Some(raw) = value("SOCKCAST").or_else(|| value("SOKETI")) else { continue };
             let (path, is_text) = match path.strip_suffix('!') {
                 Some(path) => (path, true),
                 None => (*path, false),
@@ -448,7 +448,7 @@ impl Options {
             "redis" => AdapterDriver::Redis,
             "nats" => AdapterDriver::Nats,
             "cluster" => bail!(
-                "the `cluster` adapter is not supported. One rustypusher process already uses every CPU core, so use \
+                "the `cluster` adapter is not supported. One sockcast process already uses every CPU core, so use \
                  `local` on a single machine; use `redis` or `nats` to connect several machines"
             ),
             other => bail!("unknown adapter driver `{other}`"),
@@ -627,15 +627,15 @@ mod tests {
         let o = load(
             json!({"port": 7000}),
             &[
-                ("RUSTYPUSHER_PORT", "7001"),
-                ("RUSTYPUSHER_DEBUG", "1"),
-                ("RUSTYPUSHER_DEFAULT_APP_ID", "0012345678901234567890"),
-                ("RUSTYPUSHER_DEFAULT_APP_SECRET", "1e5"),
-                ("RUSTYPUSHER_DB_REDIS_PASSWORD", "123456"),
-                ("RUSTYPUSHER_DEFAULT_APP_ENABLE_CLIENT_MESSAGES", "true"),
-                ("RUSTYPUSHER_DEFAULT_APP_WEBHOOKS", r#"[{"url":"http://x","event_types":["client_event"]}]"#),
-                ("RUSTYPUSHER_CACHE_REDIS_OPTIONS", r#"{"host":"cache","tls":{}}"#),
-                ("RUSTYPUSHER_HOST", ""),
+                ("SOCKCAST_PORT", "7001"),
+                ("SOCKCAST_DEBUG", "1"),
+                ("SOCKCAST_DEFAULT_APP_ID", "0012345678901234567890"),
+                ("SOCKCAST_DEFAULT_APP_SECRET", "1e5"),
+                ("SOCKCAST_DB_REDIS_PASSWORD", "123456"),
+                ("SOCKCAST_DEFAULT_APP_ENABLE_CLIENT_MESSAGES", "true"),
+                ("SOCKCAST_DEFAULT_APP_WEBHOOKS", r#"[{"url":"http://x","event_types":["client_event"]}]"#),
+                ("SOCKCAST_CACHE_REDIS_OPTIONS", r#"{"host":"cache","tls":{}}"#),
+                ("SOCKCAST_HOST", ""),
             ],
         )
         .unwrap();
@@ -652,7 +652,7 @@ mod tests {
 
     #[test]
     fn accepts_the_environment_of_soketi() {
-        let env = [("SOKETI_PORT", "7001"), ("SOKETI_HOST", "::1"), ("RUSTYPUSHER_HOST", "127.0.0.1")];
+        let env = [("SOKETI_PORT", "7001"), ("SOKETI_HOST", "::1"), ("SOCKCAST_HOST", "127.0.0.1")];
         let o = load(json!({}), &env).unwrap();
         assert_eq!((o.port, o.host.as_str()), (7001, "127.0.0.1"));
     }

@@ -1,4 +1,4 @@
-# rustypusher
+# sockcast
 
 A free, Pusher-compatible WebSockets server in Rust. Single crate, AGPL-3.0. User docs are in `docs/`.
 
@@ -11,7 +11,7 @@ cargo build --no-default-features            # without AWS; must keep compiling
 cargo run --release --example bench -- 127.0.0.1:6001 1000 250 10   # clients, events/s, seconds
 ```
 
-End-to-end tests use pusher-js and the official server library against `target/debug/rustypusher`, so run
+End-to-end tests use pusher-js and the official server library against `target/debug/sockcast`, so run
 `cargo build` first:
 
 ```bash
@@ -58,10 +58,10 @@ Existing projects move here from soketi, so some behaviour is fixed even where i
 
 Must stay as it is:
 
-- `SOKETI_*` variables work when the `RUSTYPUSHER_*` one is not set. JSON keys and database columns have
+- `SOKETI_*` variables work when the `SOCKCAST_*` one is not set. JSON keys and database columns have
   soketi's names.
 - Messages between servers have soketi's format, so both can share Redis or NATS. With NATS, mixed groups
-  need `RUSTYPUSHER_ADAPTER_NATS_NODES_NUMBER`. SQS jobs, rate limit keys and cached apps are shared too.
+  need `SOCKCAST_ADAPTER_NATS_NODES_NUMBER`. SQS jobs, rate limit keys and cached apps are shared too.
 - `private-`, `presence-`, `cache-` and `client-` match anywhere in a name. Anchoring them would make
   some protected channels public.
 - Client events work on public channels, and the age of API requests is not checked.
@@ -73,7 +73,7 @@ Different on purpose, and what to check when moving a project:
 - Startup fails on a broken config file, on apps without credentials, and on settings that are not
   supported: the `cluster` drivers, `ssl.passphrase` and `ssl.caPath`.
 - The Redis webhook queue is a stream, not BullMQ. Let the old queue drain before switching.
-- Metrics start with `rustypusher_`, not `soketi_`. `RUSTYPUSHER_METRICS_PROMETHEUS_PREFIX` changes that.
+- Metrics start with `sockcast_`, not `soketi_`. `SOCKCAST_METRICS_PROMETHEUS_PREFIX` changes that.
 - With batching, a webhook only gets the events it asked for. Batches do not mix apps.
 - A presence member counts once, also across servers.
 - If the app database is down, clients get 4100 (retry) instead of 4001 (give up).
@@ -84,7 +84,7 @@ Different on purpose, and what to check when moving a project:
 2. Publish a GitHub release with the tag `v` + that version, such as `v0.2.0`.
 
 `.github/workflows/docker.yml` then builds the image for amd64 and arm64, runs the end-to-end tests against
-it, and publishes it as `graphland/rustypusher`. It stops if the tag and `Cargo.toml` differ. It needs the
+it, and publishes it as `graphland/sockcast`. It stops if the tag and `Cargo.toml` differ. It needs the
 repository secret `DOCKERHUB_TOKEN`. Starting the workflow by hand only builds and tests.
 
 ## Not tested yet

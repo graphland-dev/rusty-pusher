@@ -1,4 +1,4 @@
-# Publishes graphland/rustypusher on Docker Hub when a release is published on GitHub.
+# Publishes graphland/sockcast on Docker Hub when a release is published on GitHub.
 # Started by hand, it builds and tests the image but publishes nothing.
 name: Docker image
 
@@ -14,7 +14,7 @@ concurrency:
   group: docker-${{ github.ref }}
 
 env:
-  IMAGE: graphland/rustypusher
+  IMAGE: graphland/sockcast
   DOCKERHUB_USERNAME: graphland
 
 jobs:
@@ -63,22 +63,22 @@ jobs:
         with:
           context: .
           load: true
-          tags: rustypusher:test
+          tags: sockcast:test
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Start the image
         run: |
-          docker run -d --name server -p 6001:6001 -p 9601:9601 rustypusher:test
+          docker run -d --name server -p 6001:6001 -p 9601:9601 sockcast:test
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:6001/ready
           docker stop -t 10 server
           docker logs server
           test "$(docker inspect -f '{{.State.ExitCode}}' server)" = 0
       - name: Test the server inside
         run: |
-          docker cp server:/usr/local/bin/rustypusher "$RUNNER_TEMP/rustypusher"
+          docker cp server:/usr/local/bin/sockcast "$RUNNER_TEMP/sockcast"
           cd compat
           npm ci
-          BINARY="$RUNNER_TEMP/rustypusher" node --test --test-concurrency=1 protocol.test.js wire.test.js debugger.test.js
+          BINARY="$RUNNER_TEMP/sockcast" node --test --test-concurrency=1 protocol.test.js wire.test.js debugger.test.js
 
       - name: Sign in to Docker Hub
         if: github.event_name == 'release'

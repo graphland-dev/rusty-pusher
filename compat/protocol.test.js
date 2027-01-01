@@ -9,7 +9,7 @@ const original = TARGET === 'soketi';
 
 /**
  * The body of a failed API call. The original means to send the code as the HTTP status too, but
- * always sends 200, because it writes the CORS headers first. rustypusher sends the real status.
+ * always sends 200, because it writes the CORS headers first. sockcast sends the real status.
  */
 async function failure(call) {
     const [status, text] = await call.then(async r => [r.status, await r.text()], e => [e.status, e.body]);
@@ -387,7 +387,7 @@ test('metrics', async () => {
     assert.equal(m.ws_messages_sent_total, 4); // Two greetings, a confirmation and an event.
     assert.ok(m.socket_received_bytes > 0 && m.socket_transmitted_bytes > 0 && m.http_received_bytes > 0 && m.http_transmitted_bytes > 0);
     const json = await (await fetch(`http://127.0.0.1:${server.metricsPort}/metrics?json=1`)).json();
-    const connectedMetric = json.find(x => /^(soketi|rustypusher)_connected$/.test(x.name));
+    const connectedMetric = json.find(x => /^(soketi|sockcast)_connected$/.test(x.name));
     assert.deepEqual([connectedMetric.type, connectedMetric.values[0].value], ['gauge', 1]);
 });
 

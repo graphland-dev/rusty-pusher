@@ -2248,52 +2248,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
-name = "rustypusher"
-version = "0.1.0"
-dependencies = [
- "ahash",
- "anyhow",
- "async-nats",
- "aws-config",
- "aws-sdk-dynamodb",
- "aws-sdk-lambda",
- "aws-sdk-sqs",
- "base64 0.23.1",
- "bytes",
- "clap",
- "dashmap",
- "dotenvy",
- "fred",
- "futures-util",
- "hex",
- "hmac",
- "http-body-util",
- "hyper",
- "hyper-util",
- "indexmap",
- "md-5",
- "mimalloc",
- "parking_lot",
- "percent-encoding",
- "rand 0.10.5",
- "reqwest",
- "rlimit",
- "serde",
- "serde_json",
- "sha1 0.11.0",
- "sha2",
- "socket2 0.6.7",
- "sqlx",
- "subtle",
- "sysinfo",
- "tokio",
- "tokio-rustls",
- "tracing",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
 name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2482,6 +2436,52 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "sockcast"
+version = "0.1.0"
+dependencies = [
+ "ahash",
+ "anyhow",
+ "async-nats",
+ "aws-config",
+ "aws-sdk-dynamodb",
+ "aws-sdk-lambda",
+ "aws-sdk-sqs",
+ "base64 0.23.1",
+ "bytes",
+ "clap",
+ "dashmap",
+ "dotenvy",
+ "fred",
+ "futures-util",
+ "hex",
+ "hmac",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "indexmap",
+ "md-5",
+ "mimalloc",
+ "parking_lot",
+ "percent-encoding",
+ "rand 0.10.5",
+ "reqwest",
+ "rlimit",
+ "serde",
+ "serde_json",
+ "sha1 0.11.0",
+ "sha2",
+ "socket2 0.6.7",
+ "sqlx",
+ "subtle",
+ "sysinfo",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]

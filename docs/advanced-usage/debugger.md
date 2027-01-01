@@ -5,11 +5,11 @@ channels they join, the events that are sent, webhooks, and everything that is r
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_DEBUGGER_ENABLED` | `false` | Turn the debugger on |
-| `RUSTYPUSHER_DEBUGGER_PASSWORD` | | Its password. Without one, the server makes one up each time it starts. |
+| `SOCKCAST_DEBUGGER_ENABLED` | `false` | Turn the debugger on |
+| `SOCKCAST_DEBUGGER_PASSWORD` | | Its password. Without one, the server makes one up each time it starts. |
 
 ```bash
-RUSTYPUSHER_DEBUGGER_ENABLED=true rustypusher start
+SOCKCAST_DEBUGGER_ENABLED=true sockcast start
 ```
 
 Open `http://localhost:6001/debugger` and sign in with the password that the server printed:

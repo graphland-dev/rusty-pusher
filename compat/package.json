@@ -1,7 +1,7 @@
 {
-  "name": "rustypusher-compat",
+  "name": "sockcast-compat",
   "private": true,
-  "description": "Black-box tests that run unchanged against rustypusher and the original soketi.",
+  "description": "Black-box tests that run unchanged against sockcast and the original soketi.",
   "type": "module",
   "scripts": {
     "services": "docker compose up -d --wait",

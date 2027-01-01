@@ -1,6 +1,6 @@
-# rustypusher
+# sockcast
 
-rustypusher is a free, Pusher-compatible WebSockets server, written in Rust. Host it yourself, without
+sockcast is a free, Pusher-compatible WebSockets server, written in Rust. Host it yourself, without
 limits on connections or messages other than those of your machine.
 
 **Works with what you have.** Laravel Echo, `pusher-js` and the Pusher server libraries connect to it
@@ -23,7 +23,7 @@ event as it happens.
 
 ```bash
 cargo build --release
-./target/release/rustypusher start
+./target/release/sockcast start
 ```
 
 The server now listens on port 6001, with an app whose id, key and secret are `app-id`, `app-key` and

@@ -7,8 +7,8 @@ RUN cargo build --release --locked
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
-COPY --from=build /src/target/release/rustypusher /usr/local/bin/rustypusher
+COPY --from=build /src/target/release/sockcast /usr/local/bin/sockcast
 USER nobody
 EXPOSE 6001 9601
-ENTRYPOINT ["rustypusher"]
+ENTRYPOINT ["sockcast"]
 CMD ["start"]

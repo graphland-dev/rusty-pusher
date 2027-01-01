@@ -7,19 +7,19 @@ for example from your own application. The server only reads the table.
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_APP_MANAGER_MYSQL_TABLE` | `apps` | The table |
-| `RUSTYPUSHER_DB_MYSQL_HOST` | `127.0.0.1` | The host |
-| `RUSTYPUSHER_DB_MYSQL_PORT` | `3306` | The port |
-| `RUSTYPUSHER_DB_MYSQL_USERNAME` | `root` | The username |
-| `RUSTYPUSHER_DB_MYSQL_PASSWORD` | `password` | The password |
-| `RUSTYPUSHER_DB_MYSQL_DATABASE` | `main` | The database |
+| `SOCKCAST_APP_MANAGER_MYSQL_TABLE` | `apps` | The table |
+| `SOCKCAST_DB_MYSQL_HOST` | `127.0.0.1` | The host |
+| `SOCKCAST_DB_MYSQL_PORT` | `3306` | The port |
+| `SOCKCAST_DB_MYSQL_USERNAME` | `root` | The username |
+| `SOCKCAST_DB_MYSQL_PASSWORD` | `password` | The password |
+| `SOCKCAST_DB_MYSQL_DATABASE` | `main` | The database |
 
 ```dotenv
-RUSTYPUSHER_APP_MANAGER_DRIVER=mysql
-RUSTYPUSHER_DB_MYSQL_HOST=10.0.0.5
-RUSTYPUSHER_DB_MYSQL_USERNAME=rustypusher
-RUSTYPUSHER_DB_MYSQL_PASSWORD=secret
-RUSTYPUSHER_DB_MYSQL_DATABASE=rustypusher
+SOCKCAST_APP_MANAGER_DRIVER=mysql
+SOCKCAST_DB_MYSQL_HOST=10.0.0.5
+SOCKCAST_DB_MYSQL_USERNAME=sockcast
+SOCKCAST_DB_MYSQL_PASSWORD=secret
+SOCKCAST_DB_MYSQL_DATABASE=sockcast
 ```
 
 Create the table:
@@ -51,19 +51,19 @@ CREATE TABLE `apps` (
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_APP_MANAGER_POSTGRES_TABLE` | `apps` | The table; may include a schema, such as `realtime.apps` |
-| `RUSTYPUSHER_DB_POSTGRES_HOST` | `127.0.0.1` | The host |
-| `RUSTYPUSHER_DB_POSTGRES_PORT` | `5432` | The port |
-| `RUSTYPUSHER_DB_POSTGRES_USERNAME` | `postgres` | The username |
-| `RUSTYPUSHER_DB_POSTGRES_PASSWORD` | `password` | The password |
-| `RUSTYPUSHER_DB_POSTGRES_DATABASE` | `main` | The database |
+| `SOCKCAST_APP_MANAGER_POSTGRES_TABLE` | `apps` | The table; may include a schema, such as `realtime.apps` |
+| `SOCKCAST_DB_POSTGRES_HOST` | `127.0.0.1` | The host |
+| `SOCKCAST_DB_POSTGRES_PORT` | `5432` | The port |
+| `SOCKCAST_DB_POSTGRES_USERNAME` | `postgres` | The username |
+| `SOCKCAST_DB_POSTGRES_PASSWORD` | `password` | The password |
+| `SOCKCAST_DB_POSTGRES_DATABASE` | `main` | The database |
 
 ```dotenv
-RUSTYPUSHER_APP_MANAGER_DRIVER=postgres
-RUSTYPUSHER_DB_POSTGRES_HOST=10.0.0.5
-RUSTYPUSHER_DB_POSTGRES_USERNAME=rustypusher
-RUSTYPUSHER_DB_POSTGRES_PASSWORD=secret
-RUSTYPUSHER_DB_POSTGRES_DATABASE=rustypusher
+SOCKCAST_APP_MANAGER_DRIVER=postgres
+SOCKCAST_DB_POSTGRES_HOST=10.0.0.5
+SOCKCAST_DB_POSTGRES_USERNAME=sockcast
+SOCKCAST_DB_POSTGRES_PASSWORD=secret
+SOCKCAST_DB_POSTGRES_DATABASE=sockcast
 ```
 
 Create the table:
@@ -120,9 +120,9 @@ work in place of booleans. `NULL` means the default.
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_DB_POOLING_ENABLED` | `false` | Use the limits below |
-| `RUSTYPUSHER_DB_POOLING_MIN` | `0` | Connections to keep open |
-| `RUSTYPUSHER_DB_POOLING_MAX` | `7` | Connections to open at most |
+| `SOCKCAST_DB_POOLING_ENABLED` | `false` | Use the limits below |
+| `SOCKCAST_DB_POOLING_MIN` | `0` | Connections to keep open |
+| `SOCKCAST_DB_POOLING_MAX` | `7` | Connections to open at most |
 
 Connections are always shared by a pool. Unless you enable these settings, it has up to 10 of them.
 

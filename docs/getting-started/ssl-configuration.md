@@ -1,17 +1,17 @@
 # SSL configuration
 
 Browsers only allow secure `wss://` connections from pages that use `https://`. You can either let
-rustypusher handle TLS itself, or put [a proxy such as Nginx](nginx-configuration.md) in front of it.
+sockcast handle TLS itself, or put [a proxy such as Nginx](nginx-configuration.md) in front of it.
 
 ## Serving TLS directly
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_SSL_CERT` | | Path to the certificate, in PEM format |
-| `RUSTYPUSHER_SSL_KEY` | | Path to its private key, in PEM format |
+| `SOCKCAST_SSL_CERT` | | Path to the certificate, in PEM format |
+| `SOCKCAST_SSL_KEY` | | Path to its private key, in PEM format |
 
 ```bash
-RUSTYPUSHER_SSL_CERT=/etc/ssl/fullchain.pem RUSTYPUSHER_SSL_KEY=/etc/ssl/privkey.pem rustypusher start
+SOCKCAST_SSL_CERT=/etc/ssl/fullchain.pem SOCKCAST_SSL_KEY=/etc/ssl/privkey.pem sockcast start
 ```
 
 Both are needed. Port 6001 then only accepts TLS connections, for WebSockets as well as the REST API.
@@ -30,7 +30,7 @@ cat certificate.pem intermediate.pem > fullchain.pem
 
 ### Keys with a passphrase
 
-These are not supported, and neither is `RUSTYPUSHER_SSL_PASS`. Decrypt the key first, and protect the
+These are not supported, and neither is `SOCKCAST_SSL_PASS`. Decrypt the key first, and protect the
 result with file permissions:
 
 ```bash

@@ -1,5 +1,5 @@
 # Services for the compatibility tests, on ports that do not clash with a local installation.
-name: rustypusher-compat
+name: sockcast-compat
 services:
   redis:
     image: redis:7-alpine

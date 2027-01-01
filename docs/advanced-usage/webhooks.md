@@ -1,6 +1,6 @@
 # Webhooks
 
-rustypusher can tell your backend what happens in channels. Webhooks are part of an
+sockcast can tell your backend what happens in channels. Webhooks are part of an
 [app](../app-management/introduction.md):
 
 ```json
@@ -12,10 +12,10 @@ rustypusher can tell your backend what happens in channels. Webhooks are part of
 ]
 ```
 
-For the default app, set this with `RUSTYPUSHER_DEFAULT_APP_WEBHOOKS`:
+For the default app, set this with `SOCKCAST_DEFAULT_APP_WEBHOOKS`:
 
 ```bash
-RUSTYPUSHER_DEFAULT_APP_WEBHOOKS='[{"url": "https://example.com/webhooks", "event_types": ["channel_occupied"]}]'
+SOCKCAST_DEFAULT_APP_WEBHOOKS='[{"url": "https://example.com/webhooks", "event_types": ["channel_occupied"]}]'
 ```
 
 ## Events
@@ -140,8 +140,8 @@ request:
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_WEBHOOKS_BATCHING` | `false` | Send events together |
-| `RUSTYPUSHER_WEBHOOKS_BATCHING_DURATION` | `50` | Milliseconds to collect events for |
+| `SOCKCAST_WEBHOOKS_BATCHING` | `false` | Send events together |
+| `SOCKCAST_WEBHOOKS_BATCHING_DURATION` | `50` | Milliseconds to collect events for |
 
 Events that are still being collected are lost if the server crashes.
 

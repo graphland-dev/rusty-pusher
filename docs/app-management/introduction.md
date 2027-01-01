@@ -10,7 +10,7 @@ The driver decides where apps are stored:
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_APP_MANAGER_DRIVER` | `array` | `array`, `mysql`, `postgres` or `dynamodb` |
+| `SOCKCAST_APP_MANAGER_DRIVER` | `array` | `array`, `mysql`, `postgres` or `dynamodb` |
 
 - [Array](array-driver.md): in the configuration. Good for a few apps that rarely change.
 - [MySQL and Postgres](sql-drivers.md): in a table, so you can change apps while the server runs.
@@ -55,8 +55,8 @@ on when that is too much:
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_APP_MANAGER_CACHE_ENABLED` | `false` | Remember apps |
-| `RUSTYPUSHER_APP_MANAGER_CACHE_TTL` | `-1` | For how many seconds. `-1` is until the server stops. |
+| `SOCKCAST_APP_MANAGER_CACHE_ENABLED` | `false` | Remember apps |
+| `SOCKCAST_APP_MANAGER_CACHE_TTL` | `-1` | For how many seconds. `-1` is until the server stops. |
 
 A change to an app is only noticed when its time is up, so always set a TTL if you edit apps. Apps that
 do not exist are not remembered.

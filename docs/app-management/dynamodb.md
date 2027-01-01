@@ -2,13 +2,13 @@
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `RUSTYPUSHER_APP_MANAGER_DYNAMODB_TABLE` | `apps` | The table |
-| `RUSTYPUSHER_APP_MANAGER_DYNAMODB_REGION` | `us-east-1` | The region |
-| `RUSTYPUSHER_APP_MANAGER_DYNAMODB_ENDPOINT` | | Another endpoint, such as that of DynamoDB Local |
+| `SOCKCAST_APP_MANAGER_DYNAMODB_TABLE` | `apps` | The table |
+| `SOCKCAST_APP_MANAGER_DYNAMODB_REGION` | `us-east-1` | The region |
+| `SOCKCAST_APP_MANAGER_DYNAMODB_ENDPOINT` | | Another endpoint, such as that of DynamoDB Local |
 
 ```dotenv
-RUSTYPUSHER_APP_MANAGER_DRIVER=dynamodb
-RUSTYPUSHER_APP_MANAGER_DYNAMODB_REGION=eu-west-1
+SOCKCAST_APP_MANAGER_DRIVER=dynamodb
+SOCKCAST_APP_MANAGER_DYNAMODB_REGION=eu-west-1
 ```
 
 ## Credentials

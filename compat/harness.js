@@ -8,7 +8,7 @@ import PusherJS from 'pusher-js';
 import WebSocket from 'ws';
 
 export const TARGET = process.env.TARGET || 'rust';
-const BINARY = process.env.BINARY || new URL('../target/debug/rustypusher', import.meta.url).pathname;
+const BINARY = process.env.BINARY || new URL('../target/debug/sockcast', import.meta.url).pathname;
 const IMAGE = 'quay.io/soketi/soketi:1.6-16-alpine';
 
 let nextPort = 21000 + Math.floor(Math.random() * 2000) * 4;
@@ -57,12 +57,12 @@ export async function startServer(env = {}, target = TARGET) {
         ...services(target).env,
         ...env,
     };
-    const vars = Object.entries(env).map(([k, v]) => [k.startsWith('AWS_') ? k : `${target === 'soketi' ? 'SOKETI' : 'RUSTYPUSHER'}_${k}`, typeof v === 'string' ? v : JSON.stringify(v)]);
+    const vars = Object.entries(env).map(([k, v]) => [k.startsWith('AWS_') ? k : `${target === 'soketi' ? 'SOKETI' : 'SOCKCAST'}_${k}`, typeof v === 'string' ? v : JSON.stringify(v)]);
     let log = '';
     let child;
-    const name = `rustypusher-compat-${port}`;
+    const name = `sockcast-compat-${port}`;
     if (target === 'soketi') {
-        child = spawn('docker', ['run', '--rm', '--init', '--name', name, '--network', 'rustypusher-compat_default',
+        child = spawn('docker', ['run', '--rm', '--init', '--name', name, '--network', 'sockcast-compat_default',
             '-p', `127.0.0.1:${port}:${port}`, '-p', `127.0.0.1:${metricsPort}:${metricsPort}`,
             ...vars.flatMap(([k, v]) => ['-e', `${k}=${v}`]), IMAGE]);
     } else {
@@ -85,7 +85,7 @@ export async function startServer(env = {}, target = TARGET) {
         metrics: async () => {
             const text = await (await fetch(`http://127.0.0.1:${metricsPort}/metrics`)).text();
             return Object.fromEntries(text.split('\n').filter(l => l && !l.startsWith('#') && l.includes('app_id="app-id"'))
-                .map(l => [l.split('{')[0].replace(/^(soketi|rustypusher)_/, ''), Number(l.split(' ').pop())]));
+                .map(l => [l.split('{')[0].replace(/^(soketi|sockcast)_/, ''), Number(l.split(' ').pop())]));
         },
     };
     defer(() => server.stop('SIGKILL'));

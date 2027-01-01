@@ -99,7 +99,7 @@ impl Webhooks {
             QueueDriver::Sync => Queue::Sync,
             QueueDriver::Redis => Queue::Redis {
                 client: redis::connect(&o.queue_redis).await?,
-                key: format!("{}rustypusher:webhooks", o.queue_redis.key_prefix),
+                key: format!("{}sockcast:webhooks", o.queue_redis.key_prefix),
             },
             #[cfg(feature = "aws")]
             QueueDriver::Sqs => Queue::Sqs(crate::aws::JobQueue::connect(&o.aws).await?),
@@ -252,7 +252,7 @@ impl Webhooks {
         let mut headers = vec![
             ("Accept".to_owned(), "application/json".to_owned()),
             ("Content-Type".to_owned(), "application/json".to_owned()),
-            ("User-Agent".to_owned(), format!("rustypusher-webhooks/1.0 (Process: {})", std::process::id())),
+            ("User-Agent".to_owned(), format!("sockcast-webhooks/1.0 (Process: {})", std::process::id())),
         ];
         // Custom headers may replace the ones above but never the ones below.
         headers.extend(webhook.headers.iter().cloned());

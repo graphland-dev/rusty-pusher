@@ -27,7 +27,7 @@ async fn sdk(region: &str, endpoint: Option<&str>, client_options: &Value) -> Sd
     let credentials = &client_options["credentials"];
     let key = |name: &str| option(name).or_else(|| value_to_string(&credentials[name]));
     if let (Some(id), Some(secret)) = (key("accessKeyId"), key("secretAccessKey")) {
-        let credentials = aws_sdk_dynamodb::config::Credentials::new(id, secret, key("sessionToken"), None, "rustypusher");
+        let credentials = aws_sdk_dynamodb::config::Credentials::new(id, secret, key("sessionToken"), None, "sockcast");
         loader = loader.credentials_provider(credentials);
     }
     loader.load().await
